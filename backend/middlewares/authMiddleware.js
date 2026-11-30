@@ -1,24 +1,22 @@
-function authMiddleware(req, res, next) {
-    try {
-        const usuario_id = req.session.usuario_id;
+const { ErroNaoAutenticado } = require("../domain/erros");
 
-        if (!usuario_id) {
-            return res.status(401).json({
-                mensagem: "Acesso negado. Usuário não autenticado."
-            });
+/**
+ * Exige sessão ativa e carrega o usuário do banco a cada requisição,
+ * assim mudanças de perfil e exclusões valem imediatamente.
+ */
+function criarAuthMiddleware(usuarios) {
+    return async function authMiddleware(req, res, next) {
+        const id = req.session?.usuario_id;
+        if (!id) throw new ErroNaoAutenticado();
+
+        const usuario = await usuarios.buscarPorId(id);
+        if (!usuario) {
+            await new Promise((resolver) => req.session.destroy(resolver));
+            throw new ErroNaoAutenticado("Sessão inválida. Faça login novamente.");
         }
-
-        req.session.usuario_id = usuario_id;
-
+        req.usuario = usuario;
         next();
-
-    } catch (error) {
-        console.error("Erro no authMiddleware:", error);
-
-        return res.status(500).json({
-            mensagem: "Erro interno de autenticação"
-        });
-    }
+    };
 }
 
-module.exports = authMiddleware;
+module.exports = criarAuthMiddleware;

@@ -12,7 +12,7 @@
             <a class="nav-brand" href="rotas.html"><span class="brand-icon">🚌</span> Transporte Universitário</a>
             <div class="nav-menu">
                 <a class="nav-link" data-page="rotas" href="rotas.html">Rotas</a>
-                <a class="nav-link" data-page="participantes" href="participantes.html">Participação</a>
+                <a class="nav-link" data-page="confirmacao" href="confirmacao.html">Confirmar viagem</a>
                 <a class="nav-link" data-page="perfil" href="perfil.html">Perfil</a>
                 <button id="logoutButton" class="btn btn-secondary" type="button">Sair</button>
             </div>
@@ -34,23 +34,59 @@
                     <div class="info-line"><span>Tipo</span><strong id="tipo">...</strong></div>
                     <div class="info-line"><span>Instituição</span><strong id="instituicao">...</strong></div>
                 </div>
+                <button id="btnEditarPerfil" class="btn btn-secondary btn-full" type="button" style="margin-top: 16px;">Editar perfil</button>
             </article>
 
             <article class="card">
                 <div class="card-topline">
                     <div>
-                        <h2>Minhas rotas</h2>
-                        <p class="card-muted">Rotas em que você já entrou pelo código.</p>
+                        <h2>Próximas viagens</h2>
+                        <p id="viagensSubtitulo" class="card-muted">Suas confirmações de ida e volta a partir de hoje.</p>
                     </div>
-                    <a href="participantes.html" class="button-link btn-secondary">Gerenciar</a>
+                    <a href="confirmacao.html" class="button-link btn-secondary">Confirmar viagem</a>
                 </div>
-                <div id="minhasRotas" class="grid" style="margin-top: 16px;"></div>
+                <div id="proximasViagens" style="margin-top: 16px;"></div>
             </article>
+        </section>
+
+        <section id="editarPanel" class="hidden" style="margin-top: 22px;" aria-labelledby="editar-title">
+            <div class="form-card">
+                <h2 id="editar-title">Editar dados</h2>
+                <p class="card-muted">O e-mail e o tipo de perfil não podem ser alterados por aqui.</p>
+                <div id="editarFeedback" class="message" role="alert"></div>
+                <form id="editarForm" class="form-grid two-columns">
+                    <div class="field"><label for="editNome">Nome</label><input id="editNome" required maxlength="100" autocomplete="name"></div>
+                    <div class="field"><label for="editTelefone">Telefone</label><input id="editTelefone" type="tel" required maxlength="20" autocomplete="tel"></div>
+                    <div class="field"><label for="editCidade">Cidade</label><input id="editCidade" required maxlength="50"></div>
+                    <div id="editInstituicaoField" class="field">
+                        <label for="editInstituicao">Instituição</label>
+                        <select id="editInstituicao">
+                            <option value="UFERSA">UFERSA</option>
+                            <option value="IFRN">IFRN</option>
+                            <option value="FACEP">FACEP</option>
+                            <option value="Outra">Outra</option>
+                        </select>
+                    </div>
+                    <button id="editarButton" class="btn" type="submit" style="grid-column: 1 / -1;">Salvar alterações</button>
+                </form>
+            </div>
+
+            <div class="form-card" style="margin-top: 18px;">
+                <h2>Alterar senha</h2>
+                <p class="card-muted">Informe a senha atual e escolha uma nova com pelo menos 6 caracteres.</p>
+                <div id="senhaFeedback" class="message" role="alert"></div>
+                <form id="senhaForm" class="form-grid two-columns">
+                    <div class="field" style="grid-column: 1 / -1;"><label for="senhaAtual">Senha atual</label><input id="senhaAtual" type="password" required autocomplete="current-password"></div>
+                    <div class="field"><label for="senhaNova">Nova senha</label><input id="senhaNova" type="password" required minlength="6" autocomplete="new-password"></div>
+                    <div class="field"><label for="senhaConfirmar">Confirmar nova senha</label><input id="senhaConfirmar" type="password" required minlength="6" autocomplete="new-password"></div>
+                    <button id="senhaButton" class="btn" type="submit" style="grid-column: 1 / -1;">Alterar senha</button>
+                </form>
+            </div>
         </section>
     </main>
 
     <footer class="site-footer">
-        <p>Sistema Logístico Transporte Universitário desenvolvido para a disciplina de Engenharia de Software.</p>
+        <p>Sistema Logístico de Transporte Universitário · UFERSA</p>
     </footer>
 
     <script src="js/app.js"></script>

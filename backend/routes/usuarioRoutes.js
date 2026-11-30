@@ -1,18 +1,23 @@
 const express = require("express");
+const authorize = require("../middlewares/authorize");
+const { PERFIS } = require("../domain/constantes");
 
-const router = express.Router();
+function criarUsuarioRoutes(controller, autenticar) {
+    const router = express.Router();
 
-const usuarioController =
-    require("../controllers/usuarioController");
+    // públicas
+    router.post("/cadastro", controller.cadastrar);
+    router.post("/login", controller.login);
+    router.post("/logout", controller.logout);
 
-router.post("/cadastro", usuarioController.cadastrar);
-router.post("/login", usuarioController.login);
-router.post("/logout", usuarioController.logout);
-router.get("/sessao", usuarioController.sessaoAtual);
+    // autenticadas
+    router.get("/sessao", autenticar, controller.sessao);
+    router.get("/", autenticar, authorize(PERFIS.ADMIN), controller.listar);
+    router.get("/:id", autenticar, controller.buscar);          // o próprio usuário ou admin
+    router.put("/:id", autenticar, controller.atualizar);       // o próprio usuário ou admin
+    router.delete("/:id", autenticar, authorize(PERFIS.ADMIN), controller.remover);
 
-router.get("/", usuarioController.listarUsuarios);
-router.get("/:id", usuarioController.buscarUsuarioPorId);
-router.put("/:id", usuarioController.atualizarUsuario);
-router.delete("/:id", usuarioController.deletarUsuario);
+    return router;
+}
 
-module.exports = router;
+module.exports = criarUsuarioRoutes;

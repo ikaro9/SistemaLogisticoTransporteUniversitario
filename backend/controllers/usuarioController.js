@@ -1,253 +1,48 @@
-const bcrypt = require('bcryptjs');
-const UsuarioModel = require('../models/usuarioModel');
+function criarUsuarioController(service) {
+    return {
+        async cadastrar(req, res) {
+            const usuario = await service.cadastrar(req.body);
+            res.status(201).json({ mensagem: "Usuário cadastrado com sucesso!", usuario: usuario.paraJSON() });
+        },
 
-const UsuarioController = {
+        async login(req, res) {
+            const usuario = await service.autenticar(req.body.email, req.body.senha);
+            // Nova sessão a cada login (evita fixação de sessão).
+            await new Promise((resolver, rejeitar) => req.session.regenerate((e) => (e ? rejeitar(e) : resolver())));
+            req.session.usuario_id = usuario.id;
+            res.json({ mensagem: `Bem-vindo, ${usuario.nome}!`, usuario: usuario.paraJSON() });
+        },
 
-  async cadastrar(req, res) {
-    try {
-      const { nome, email, senha, telefone, cidade, tipo_perfil, instituicao } = req.body;
+        async logout(req, res) {
+            await new Promise((resolver) => req.session.destroy(resolver));
+            res.clearCookie("connect.sid");
+            res.json({ mensagem: "Sessão encerrada com sucesso." });
+        },
 
-      const tipoPerfilFormatado = String(tipo_perfil || '').toUpperCase();
-      const perfisPermitidos = ['ALUNO', 'MOTORISTA', 'ADMIN'];
+        async sessao(req, res) {
+            res.json({ mensagem: "Sessão ativa", usuario: req.usuario.paraJSON() });
+        },
 
-      if (!nome || !email || !senha || !telefone || !cidade || !tipoPerfilFormatado) {
-        return res.status(400).json({ erro: 'Todos os campos obrigatórios devem ser preenchidos.' });
-      }
+        async listar(req, res) {
+            const usuarios = await service.listar();
+            res.json(usuarios.map((u) => u.paraJSON()));
+        },
 
-      if (!perfisPermitidos.includes(tipoPerfilFormatado)) {
-        return res.status(400).json({ erro: 'Tipo de perfil inválido.' });
-      }
+        async buscar(req, res) {
+            const usuario = await service.buscar(req.params.id, req.usuario);
+            res.json(usuario.paraJSON());
+        },
 
-      if (tipoPerfilFormatado !== 'MOTORISTA' && !instituicao) {
-        return res.status(400).json({ erro: 'A instituição é obrigatória para alunos e administradores.' });
-      }
+        async atualizar(req, res) {
+            const usuario = await service.atualizar(req.params.id, req.body, req.usuario);
+            res.json(usuario.paraJSON());
+        },
 
-      const usuarioExistente = await UsuarioModel.buscarPorEmail(email);
-      if (usuarioExistente) {
-        return res.status(409).json({ erro: 'Email já cadastrado.' });
-      }
-
-      const senhaHash = await bcrypt.hash(senha, 10);
-      const instituicaoFormatada = tipoPerfilFormatado === 'MOTORISTA' ? null : instituicao;
-
-      const novoUsuario = await UsuarioModel.criar({
-        nome, email, senhaHash, telefone, cidade,
-        tipo_perfil: tipoPerfilFormatado,
-        instituicao: instituicaoFormatada
-      });
-
-      return res.status(201).json({
-        mensagem: 'Usuário cadastrado com sucesso!',
-        usuario: novoUsuario
-      });
-
-    } catch (erro) {
-      if (erro.code === '23505') {
-        return res.status(409).json({ erro: 'Email já cadastrado.' });
-      }
-      console.error('Erro ao cadastrar:', erro);
-      return res.status(500).json({ erro: 'Erro interno do servidor.' });
-    }
-  },
-
-  async login(req, res) {
-    try {
-      const { email, senha } = req.body;
-
-      if (!email || !senha) {
-        return res.status(400).json({ erro: 'Email e senha são obrigatórios.' });
-      }
-
-      const usuario = await UsuarioModel.buscarPorEmail(email);
-      if (!usuario) {
-        return res.status(401).json({ erro: 'Email ou senha inválidos.' });
-      }
-
-      const senhaCorreta = await bcrypt.compare(senha, usuario.senha);
-      if (!senhaCorreta) {
-        return res.status(401).json({ erro: 'Email ou senha inválidos.' });
-      }
-
-      req.session.usuario_id = usuario.id;
-      req.session.usuario_nome = usuario.nome;
-      req.session.usuario_tipo = usuario.tipo_perfil;
-
-      return res.status(200).json({
-        mensagem: `Bem-vindo, ${usuario.nome}!`,
-        usuario: {
-          id: usuario.id,
-          nome: usuario.nome,
-          email: usuario.email,
-          tipo_perfil: usuario.tipo_perfil
+        async remover(req, res) {
+            const usuario = await service.remover(req.params.id, req.usuario);
+            res.json({ mensagem: "Usuário removido com sucesso.", usuario: usuario.paraJSON() });
         }
-      });
+    };
+}
 
-    } catch (erro) {
-      console.error('Erro ao fazer login:', erro);
-      return res.status(500).json({ erro: 'Erro interno do servidor.' });
-    }
-  },
-
-  async logout(req, res) {
-    req.session.destroy((erro) => {
-      if (erro) {
-        return res.status(500).json({ erro: 'Erro ao encerrar sessão.' });
-      }
-      return res.status(200).json({ mensagem: 'Sessão encerrada com sucesso.' });
-    });
-  },
-
-  async sessaoAtual(req, res) {
-
-    console.log(req.session);
-    if (!req.session.usuario_id) {
-      return res.status(401).json({ erro: 'Nenhuma sessão ativa.' });
-    }
-
-    try {
-      const usuario = await UsuarioModel.buscarPorId(req.session.usuario_id);
-      if (!usuario) {
-        req.session.destroy();
-        return res.status(401).json({ erro: 'Usuário não encontrado.' });
-      }
-
-      return res.status(200).json({
-        mensagem: 'Sessão ativa',
-        usuario
-      });
-    } catch (erro) {
-      console.error('Erro ao buscar sessão:', erro);
-      return res.status(500).json({ erro: 'Erro interno do servidor.' });
-    }
-  },
-
-  async listarUsuarios(req, res) {
-
-    try {
-
-      const usuarios =
-        await UsuarioModel.listarUsuarios();
-
-      res.status(200).json(usuarios);
-
-    } catch (erro) {
-
-      console.error(erro);
-
-      res.status(500).json({
-        mensagem: "Erro ao listar usuários",
-        erro: erro.message
-      });
-    }
-  },
-
-  async buscarUsuarioPorId(req, res) {
-
-    try {
-
-      const { id } = req.params;
-
-      const usuario =
-        await UsuarioModel.buscarPorId(id);
-
-      if (!usuario) {
-
-        return res.status(404).json({
-          mensagem: "Usuário não encontrado"
-        });
-      }
-
-      res.status(200).json(usuario);
-
-    } catch (erro) {
-
-      console.error(erro);
-
-      res.status(500).json({
-        mensagem: "Erro ao buscar usuário",
-        erro: erro.message
-      });
-    }
-  },
-
-  async atualizarUsuario(req, res) {
-
-    try {
-
-      const { id } = req.params;
-
-      const usuarioLogado = req.session.usuario_id;
-
-      if (parseInt(id) !== usuarioLogado) {
-        return res.status(403).json({
-          mensagem: "Você só pode editar seu próprio usuário"
-        });
-      }
-      const dados = { ...req.body };
-
-      if (dados.senha) {
-        dados.senha = await bcrypt.hash(dados.senha, 10);
-      }
-
-      const usuarioAtualizado =
-        await UsuarioModel.atualizarUsuario(
-          id,
-          dados
-        );
-
-      if (!usuarioAtualizado) {
-
-        return res.status(404).json({
-          mensagem: "Usuário não encontrado"
-        });
-      }
-
-      res.status(200).json(usuarioAtualizado);
-
-    } catch (erro) {
-
-      console.error(erro);
-
-      res.status(500).json({
-        mensagem: "Erro ao atualizar usuário",
-        erro: erro.message
-      });
-    }
-  },
-
-  async deletarUsuario(req, res) {
-
-    try {
-
-      const { id } = req.params;
-
-      const usuarioDeletado =
-        await UsuarioModel.deletarUsuario(id);
-
-      if (!usuarioDeletado) {
-
-        return res.status(404).json({
-          mensagem: "Usuário não encontrado"
-        });
-      }
-
-      res.status(200).json({
-        mensagem: "Usuário removido com sucesso",
-        usuario: usuarioDeletado
-      });
-
-    } catch (erro) {
-
-      console.error(erro);
-
-      res.status(500).json({
-        mensagem: "Erro ao remover usuário",
-        erro: erro.message
-      });
-    }
-  }
-
-};
-
-
-module.exports = UsuarioController;
+module.exports = criarUsuarioController;

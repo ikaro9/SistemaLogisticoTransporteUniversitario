@@ -1,23 +1,14 @@
-
 const express = require("express");
-const router = express.Router();
 
-const participacaoController = require("../controllers/participacaoController");
+function criarParticipacaoRoutes(controller, autenticar) {
+    const router = express.Router();
+    router.use(autenticar);
 
-const authMiddleware = require("../middlewares/authMiddleware");
+    router.post("/entrar", controller.entrar);
+    router.delete("/rota/:rotaId", controller.sair);
+    router.get("/rota/:rotaId", controller.membros);
 
-router.use(authMiddleware);
+    return router;
+}
 
-router.post("/entrar", participacaoController.entrarEmRota);
-
-router.post("/confirmar", participacaoController.confirmarPresenca);
-
-router.post("/cancelar", participacaoController.cancelarPresenca);
-
-router.get("/rota/:rota_id", participacaoController.listarParticipantes);
-
-router.get("/verificar/:rota_id", participacaoController.verificarParticipacao);
-
-router.get("/minhas-rotas", participacaoController.listarMinhasRotas);
-
-module.exports = router;
+module.exports = criarParticipacaoRoutes;

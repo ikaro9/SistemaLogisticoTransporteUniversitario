@@ -1,0 +1,12 @@
+const PERFIS = Object.freeze({ ALUNO: "ALUNO", MOTORISTA: "MOTORISTA", ADMIN: "ADMIN" });
+
+const SENTIDOS = Object.freeze({ IDA: "IDA", VOLTA: "VOLTA" });
+
+const STATUS_CONFIRMACAO = Object.freeze({
+    CONFIRMADA: "CONFIRMADA",
+    CANCELADA: "CANCELADA",
+    EMBARCADA: "EMBARCADA",
+    AUSENTE: "AUSENTE"
+});
+
+module.exports = { PERFIS, SENTIDOS, STATUS_CONFIRMACAO };

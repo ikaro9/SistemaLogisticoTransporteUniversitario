@@ -1,15 +1,9 @@
-function authorize(perfisPermitidos) {
+const { ErroProibido } = require("../domain/erros");
+
+/** Restringe a rota a determinados perfis. Deve vir depois do authMiddleware. */
+function authorize(...perfisPermitidos) {
     return (req, res, next) => {
-        const tipo = req.session.usuario_tipo;
-
-        if (!tipo) {
-            return res.status(401).json({ mensagem: "Não autenticado" });
-        }
-
-        if (!perfisPermitidos.includes(tipo)) {
-            return res.status(403).json({ mensagem: "Sem permissão" });
-        }
-
+        if (!perfisPermitidos.includes(req.usuario.tipoPerfil)) throw new ErroProibido();
         next();
     };
 }

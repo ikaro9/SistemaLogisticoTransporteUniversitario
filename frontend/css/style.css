@@ -885,3 +885,29 @@ button:disabled {
         width: 100%;
     }
 }
+
+/* ---------- Confirmação de viagens (ida/volta) ---------- */
+.status-embarcada { background: var(--primary-soft); color: var(--primary-dark); }
+.status-ausente { background: #e2e8f0; color: #475569; }
+.progress-fill.over { background: var(--warning); }
+
+.date-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.date-bar .field { min-width: 170px; }
+.btn-sm { padding: 8px 12px; font-size: 0.85rem; }
+.inline-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+.trip-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; align-items: start; }
+.trip-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.trip-head h2 { margin: 0; }
+.trip-summary { margin: 14px 0 6px; color: #334155; font-weight: 700; }
+.trip-notice { margin: 12px 0; padding: 10px 12px; border-radius: 12px; background: var(--warning-soft); color: var(--warning); font-weight: 700; font-size: 0.9rem; }
+.trip-mine { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin: 14px 0; padding: 12px; border-radius: 14px; background: var(--surface-strong); border: 1px solid var(--border); }
+.passenger-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--border); }
+.passenger-row small { display: block; color: var(--muted); }
+.passenger-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.route-line { color: var(--muted); font-weight: 700; margin: 4px 0 10px; }
+.today-trips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.today-trip { padding: 10px 12px; border-radius: 14px; background: var(--surface-strong); border: 1px solid var(--border); font-size: 0.9rem; }
+.today-trip strong { display: block; margin-bottom: 4px; }
+.upcoming-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--border); }
+@media (max-width: 480px) { .today-trips { grid-template-columns: 1fr; } .trip-grid { grid-template-columns: 1fr; } }

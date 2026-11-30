@@ -1,36 +1,16 @@
 const express = require("express");
-const router = express.Router();
 
-const rotaController = require("../controllers/rotaController");
+function criarRotaRoutes(controller, autenticar) {
+    const router = express.Router();
+    router.use(autenticar);
 
-const authMiddleware = require("../middlewares/authMiddleware");
-const authorize = require("../middlewares/authorize");
+    router.get("/", controller.listar);
+    router.get("/:id", controller.buscar);
+    router.post("/", controller.criar);          // admin ou motorista (checado no serviço)
+    router.put("/:id", controller.atualizar);    // admin ou o motorista da rota
+    router.delete("/:id", controller.remover);
 
+    return router;
+}
 
-router.get("/", rotaController.listarRotas);
-
-router.get("/:id", rotaController.buscarRotaPorId);
-
-
-router.post(
-    "/",
-    authMiddleware,
-    authorize(["ADMIN"]),
-    rotaController.criarRota
-);
-
-router.put(
-    "/:id",
-    authMiddleware,
-    authorize(["ADMIN"]),
-    rotaController.atualizarRota
-);
-
-router.delete(
-    "/:id",
-    authMiddleware,
-    authorize(["ADMIN"]),
-    rotaController.deletarRota
-);
-
-module.exports = router;
+module.exports = criarRotaRoutes;

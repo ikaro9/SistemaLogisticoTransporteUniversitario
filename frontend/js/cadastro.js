@@ -49,7 +49,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (dados.tipo_perfil !== "MOTORISTA" && !dados.instituicao) {
-            showMessage(feedback, "Informe a instituição para aluno ou administrador.", "warning");
+            showMessage(feedback, "Informe a instituição do aluno.", "warning");
             return;
         }
 
